@@ -1,0 +1,13 @@
+{
+  "name": "face-guard",
+  "private": true,
+  "packageManager": "pnpm@10.6.2",
+  "scripts": {
+    "setup": "node scripts/setup-env.mjs",
+    "dev": "pnpm --parallel --filter @face-guard/api --filter @face-guard/web dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "db:generate": "pnpm --filter @face-guard/api db:generate",
+    "db:migrate": "pnpm --filter @face-guard/api db:migrate"
+  }
+}

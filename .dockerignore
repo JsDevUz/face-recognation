@@ -1,0 +1,10 @@
+.git
+.env
+.env.production
+.venv
+node_modules
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+.DS_Store
+backups

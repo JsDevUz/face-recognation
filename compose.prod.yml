@@ -1,0 +1,74 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: faceguard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: faceguard
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U faceguard -d faceguard"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+
+  vision:
+    build:
+      context: ./services/vision
+    restart: unless-stopped
+    environment:
+      TF_CPP_MIN_LOG_LEVEL: "2"
+      TF_USE_LEGACY_KERAS: "1"
+      MPLCONFIGDIR: /tmp/matplotlib
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+    shm_size: 512mb
+    networks: [internal]
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      DATABASE_URL: postgresql://faceguard:${POSTGRES_PASSWORD}@postgres:5432/faceguard
+      VISION_URL: http://vision:8000
+      WEB_ORIGIN: https://${DOMAIN:?DOMAIN is required}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:?ADMIN_API_KEY is required}
+      BIOMETRIC_ENCRYPTION_KEY: ${BIOMETRIC_ENCRYPTION_KEY:?BIOMETRIC_ENCRYPTION_KEY is required}
+      FACE_MATCH_THRESHOLD: ${FACE_MATCH_THRESHOLD:-0.48}
+      CHALLENGE_TTL_SECONDS: ${CHALLENGE_TTL_SECONDS:-90}
+    depends_on:
+      postgres: { condition: service_healthy }
+      vision: { condition: service_healthy }
+    networks: [internal]
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_API_URL: /api
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - api
+    networks: [internal]
+
+networks:
+  internal:
+    driver: bridge
+
+volumes:
+  postgres-data:

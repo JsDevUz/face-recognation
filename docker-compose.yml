@@ -1,0 +1,29 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: faceguard
+      POSTGRES_PASSWORD: faceguard
+      POSTGRES_DB: faceguard
+    ports:
+      - "5432:5432"
+    volumes:
+      - faceguard-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U faceguard"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  vision:
+    build: ./services/vision
+    ports:
+      - "8000:8000"
+    volumes:
+      - vision-models:/root/.deepface
+    environment:
+      TF_CPP_MIN_LOG_LEVEL: "2"
+
+volumes:
+  faceguard-data:
+  vision-models:

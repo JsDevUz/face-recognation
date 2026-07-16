@@ -1,0 +1,16 @@
+node_modules
+dist
+.venv
+.deepface
+.env
+.env.production
+.DS_Store
+.idea
+.vscode
+coverage
+*.tsbuildinfo
+backups
+__pycache__
+*.pyc
+npm-debug.log*
+pnpm-debug.log*
