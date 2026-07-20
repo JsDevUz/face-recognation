@@ -103,21 +103,32 @@ export function App() {
       </div>
 
       <div className="card">
-        {!challenge ? <>
+        <>
           <div className="tabs"><button className={mode === 'login' ? 'active' : ''} onClick={() => setMode('login')}>Kirish</button><button className={mode === 'enroll' ? 'active' : ''} onClick={() => setMode('enroll')}>Ro‘yxatdan o‘tish</button></div>
           <h2>{mode === 'login' ? 'Hisobingizga kiring' : 'Xodimni ro‘yxatdan o‘tkazing'}</h2>
           <label>Xodim kodi<input value={employeeCode} onChange={(e) => setEmployeeCode(e.target.value)} placeholder="MASALAN: EMP-001" autoComplete="username" /></label>
           {mode === 'enroll' && <><label>To‘liq ism<input value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Aziza Karimova" /></label><label>Administrator kaliti<input type="password" value={adminKey} onChange={(e) => setAdminKey(e.target.value)} autoComplete="off" /></label></>}
           <button className="primary" disabled={busy || employeeCode.length < 2} onClick={begin}>{busy ? 'Tayyorlanmoqda…' : mode === 'login' ? 'Kamerani ochish' : 'Ro‘yxatdan o‘tkazish'} <span>→</span></button>
-        </> : <>
+        </>
+        {message && <p className="message">{message}</p>}{success && <p className="success">✓ {success}</p>}
+      </div>
+    </section>
+    {challenge && <div className="camera-modal-backdrop">
+      <section className="camera-modal" role="dialog" aria-modal="true" aria-label="Yuzni tekshirish">
+        <div className="window-bar">
+          <div className="window-dots"><i/><i/><i/></div>
+          <span>{mode === 'login' ? 'Face Guard — Kirish' : 'Face Guard — Enrollment'}</span>
+          <small>{stepIndex + 1}/{challenge.actions.length}</small>
+        </div>
+        <div className="modal-content">
           <div className="progress">{challenge.actions.map((_, index) => <i key={index} className={index <= stepIndex ? 'done' : ''} />)}</div>
           <div className="camera"><video ref={videoRef} playsInline muted/><div className="oval"/><span className="rec">● LIVE</span></div>
           <div className="instruction"><span className="glyph">{action?.glyph}</span><div><h2>{action?.title}</h2><p>{action?.detail}</p></div></div>
           <button className="primary" disabled={busy} onClick={captureStep}>{busy ? 'Yozib olinmoqda…' : 'Harakatni bajarish'} <span>→</span></button>
-        </>}
-        {message && <p className="message">{message}</p>}{success && <p className="success">✓ {success}</p>}
-      </div>
-    </section>
+          {message && <p className="message">{message}</p>}
+        </div>
+      </section>
+    </div>}
     <footer>© 2026 Face Guard <span>Mahalliy AI · AES-256 · PostgreSQL</span></footer>
   </main>;
 }
